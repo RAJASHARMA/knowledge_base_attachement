@@ -8,6 +8,12 @@ async function create({ name, email, password }) {
   return result.rows[0];
 }
 
+async function findByEmail(email) {
+  const result = await pool.query("SELECT * FROM users WHERE email = $1", [
+    email,
+  ]);
+  return result.rows[0] || null;
+}
 async function findById(id) {
   const result = await pool.query(
     "SELECT id, name, email, created_at FROM users WHERE id = $1",
@@ -16,15 +22,8 @@ async function findById(id) {
   return result.rows[0] || null;
 }
 
-async function findByEmail(email) {
-  const result = await pool.query("SELECT * FROM users WHERE email = $1", [
-    email,
-  ]);
-  return result.rows[0] || null;
-}
-
 module.exports = {
   create,
-  findById,
   findByEmail,
+  findById,
 };
