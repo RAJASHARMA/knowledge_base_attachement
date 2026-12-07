@@ -36,6 +36,8 @@
   },
   "homepage": "https://github.com/RAJASHARMA/knowledge_base_attachement#readme",
   "dependencies": {
+    "@prisma/adapter-pg": "7.10.1",
+    "@prisma/client": "7.10.1",
     "babel-jest": "^30.5.2",
     "bcryptjs": "^3.0.3",
     "cors": "^2.8.6",
@@ -46,6 +48,7 @@
     "multer": "^2.5.0",
     "pg": "^8.23.1",
     "postgres": "^4.1.1",
+    "prisma": "7.10.1",
     "swagger-jsdoc": "^6.3.0",
     "swagger-ui-express": "^5.0.1"
   },
