@@ -81,7 +81,7 @@ const login = async ({ email, password }) => {
     throw new AuthServiceError("Invalid email or password", 401);
   }
 
-  const isPasswordValid = await bcrypt.compare(password, user.password_hash);
+  const isPasswordValid = await bcrypt.compare(password, user.password);
 
   if (!isPasswordValid) {
     throw new AuthServiceError("Invalid email or password", 401);

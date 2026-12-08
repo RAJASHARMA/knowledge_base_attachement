@@ -79,3 +79,10 @@ const deleteCollection = async (req, res) => {
     });
   }
 };
+
+module.exports = {
+  createCollection,
+  getCollectionsByUserId,
+  updateCollection,
+  deleteCollection,
+};

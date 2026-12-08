@@ -1,4 +1,4 @@
-const pool = require("../config/db");
+const { pool } = require("../config/db");
 
 async function create({ user_id, name, description }) {
   const result = await pool.query(

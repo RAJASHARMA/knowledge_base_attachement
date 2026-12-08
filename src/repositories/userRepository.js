@@ -1,9 +1,9 @@
-const pool = require("../config/db");
+const { pool } = require("../config/db");
 
-async function create({ name, email, password }) {
+async function create({ name, email, passwordHash }) {
   const result = await pool.query(
     "INSERT INTO users (name, email, password) VALUES ($1, $2, $3) RETURNING id, name, email",
-    [name, email, password],
+    [name, email, passwordHash],
   );
   return result.rows[0];
 }
