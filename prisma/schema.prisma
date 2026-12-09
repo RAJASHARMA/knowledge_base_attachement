@@ -12,7 +12,7 @@ model User {
   email       String        @unique @db.VarChar(255)
   password    String
   created_at  DateTime      @default(now())
-  updated_at  DateTime
+  updated_at  DateTime      @default(now())
   collections collections[]
 
   @@map("users")
@@ -24,7 +24,7 @@ model collections {
   name        String     @db.VarChar(100)
   description String?
   created_at  DateTime   @default(now())
-  updated_at  DateTime
+  updated_at  DateTime   @default(now())
   articles    articles[]
   users       User       @relation(fields: [user_id], references: [id], onDelete: Cascade)
 

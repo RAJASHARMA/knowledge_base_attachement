@@ -2,12 +2,22 @@ const collectionService = require("../services/collectionService");
 
 const createCollection = async (req, res) => {
   try {
-    const { name, description, user_id } = req.body;
+    const body = req.body || {};
+    console.log("Request body:", body);
+
+    if (!body.name || !body.name.trim()) {
+      return res.status(400).json({
+        success: false,
+        message: "Collection name is required",
+      });
+    }
+
     const collection = await collectionService.create({
-      name,
-      description,
-      user_id,
+      name: body.name.trim(),
+      description: body.description,
+      user_id: req.user.id,
     });
+
     return res.status(201).json({
       success: true,
       message: "Collection created successfully",
@@ -16,7 +26,7 @@ const createCollection = async (req, res) => {
   } catch (error) {
     return res.status(500).json({
       success: false,
-      message: "Error creating collection",
+      message: "Error creating collection: " + error.message,
       data: error,
     });
   }
@@ -24,8 +34,8 @@ const createCollection = async (req, res) => {
 
 const getCollectionsByUserId = async (req, res) => {
   try {
-    const { user_id } = req.params;
-    const collections = await collectionService.findByUserId(user_id);
+    // const { user_id } = req.params;
+    const collections = await collectionService.findByUserId(req.user.id);
     return res.status(200).json({
       success: true,
       message: "Collections retrieved successfully",

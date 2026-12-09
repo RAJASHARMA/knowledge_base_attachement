@@ -6,7 +6,22 @@ const {
   removeCollection,
 } = require("../models/collections");
 
-const create = async ({ name, description, user_id }) => {
+class CollectionServiceError extends Error {
+  constructor(message, statusCode = 400, code) {
+    super(message);
+    this.statusCode = statusCode;
+    this.code = code;
+  }
+}
+
+const create = async ({ name, description, user_id } = {}) => {
+  if (!name || !user_id) {
+    throw new CollectionServiceError(
+      "Collection name and authenticated user are required",
+      400,
+    );
+  }
+
   return await createCollection({ name, description, user_id });
 };
 
