@@ -1,65 +1,38 @@
 const {
-  create,
-  findByCollectionId,
-  findById,
-  update,
-  remove,
-} = require("../repositories/articleRepository");
+  createArticle,
+  findArticlesByCollectionId,
+  findArticleById,
+  updateArticle,
+  removeArticle,
+} = require("../models/article");
 
 class ArticleServiceError extends Error {
-  constructor(message, statusCode = 400) {
+  constructor(message, statusCode = 400, code) {
     super(message);
+    this.name = "ArticleServiceError";
     this.statusCode = statusCode;
+    this.code = code;
   }
 }
 
-const createArticle = async ({ title, content, collection_id }) => {
-  if (!title || !content || !collection_id) {
-    throw new ArticleServiceError(
-      "Title, content and collection ID are required",
-      400,
-    );
-  }
-
-  return await create({ title, content, collection_id });
+const create = async ({ user_id, title, content, collection_id }) => {
+  return await createArticle({ user_id, title, content, collection_id });
 };
 
-const findArticlesByCollectionId = async (collection_id) => {
-  if (!collection_id) {
-    throw new ArticleServiceError("Collection ID is required", 400);
-  }
-
-  return await findByCollectionId(collection_id);
+const findByCollectionId = async (collection_id) => {
+  return await findArticlesByCollectionId(collection_id);
 };
 
-const findArticleById = async (id) => {
-  const article = await findById(id);
-
-  if (!article) {
-    throw new ArticleServiceError("Article not found", 404);
-  }
-
-  return article;
+const findById = async (id) => {
+  return await findArticleById(id);
 };
 
-const updateArticle = async (id, { title, content }) => {
-  const article = await update(id, { title, content });
-
-  if (!article) {
-    throw new ArticleServiceError("Article not found", 404);
-  }
-
-  return article;
+const update = async (id, { title, content }) => {
+  return await updateArticle(id, { title, content });
 };
 
-const removeArticle = async (id) => {
-  const article = await remove(id);
-
-  if (!article) {
-    throw new ArticleServiceError("Article not found", 404);
-  }
-
-  return article;
+const remove = async (id) => {
+  return await removeArticle(id);
 };
 
 module.exports = {
