@@ -16,11 +16,15 @@ class ArticleServiceError extends Error {
 }
 
 const create = async ({ user_id, title, content, collection_id }) => {
+  if (!user_id || !title || !collection_id) {
+    const error = new ArticleServiceError("Missing required fields", 400);
+    throw error;
+  }
   return await createArticle({ user_id, title, content, collection_id });
 };
 
 const findByCollectionId = async (collection_id) => {
-  return await findArticlesByCollectionId(collection_id);
+  await findArticlesByCollectionId(collection_id);
 };
 
 const findById = async (id) => {
@@ -28,6 +32,13 @@ const findById = async (id) => {
 };
 
 const update = async (id, { title, content }) => {
+  if (!title && !content) {
+    const error = new ArticleServiceError(
+      "At least one field title or conten is required for update",
+      400,
+    );
+    throw error;
+  }
   return await updateArticle(id, { title, content });
 };
 
@@ -37,9 +48,9 @@ const remove = async (id) => {
 
 module.exports = {
   ArticleServiceError,
-  createArticle,
-  findArticlesByCollectionId,
-  findArticleById,
-  updateArticle,
-  removeArticle,
+  create,
+  findByCollectionId,
+  findById,
+  update,
+  remove,
 };

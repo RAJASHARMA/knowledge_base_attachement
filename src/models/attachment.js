@@ -5,11 +5,17 @@ const {
   remove,
 } = require("../repositories/attachmentRepository");
 
-const createAttachment = ({ filename, filepath, mimetype, size, article_id }) =>
+const createAttachment = ({
+  filename,
+  storage_path,
+  mime_type,
+  size,
+  article_id,
+}) =>
   create({
     filename,
-    filepath,
-    mimetype,
+    storage_path,
+    mime_type,
     size,
     article_id,
   });

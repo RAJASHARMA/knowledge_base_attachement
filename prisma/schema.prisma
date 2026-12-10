@@ -32,30 +32,30 @@ model collections {
 }
 
 model articles {
-  id               BigInt      @id @default(autoincrement())
+  id               BigInt        @id @default(autoincrement())
   collection_id    BigInt
-  title            String      @db.VarChar(200)
+  title            String        @db.VarChar(200)
   content          String
-  word_count       Int         @default(0)
-  attachment_count Int         @default(0)
-  created_at       DateTime    @default(now())
-  updated_at       DateTime    @default(now())
-  collection       collections @relation(fields: [collection_id], references: [id], onDelete: Cascade)
+  word_count       Int           @default(0)
+  attachment_count Int           @default(0)
+  created_at       DateTime      @default(now())
+  updated_at       DateTime      @default(now())
+  collection       collections   @relation(fields: [collection_id], references: [id], onDelete: Cascade)
   attachments      attachments[]
 
   @@index([collection_id])
 }
 
 model attachments {
-    id          BigInt   @id @default(autoincrement())
-    article_id  BigInt   
-    filename    String   @db.VarChar(255)
-    size        BigInt
-    mime_type   String   @db.VarChar(255)
-    storate_path String
-    uploaded_at DateTime @default(now())
-    article     articles @relation(fields: [article_id], references: [id], onDelete: Cascade)
+  id          BigInt   @id @default(autoincrement())
+  article_id  BigInt
+  filename    String   @db.VarChar(255)
+  size        BigInt
+  mime_type   String   @db.VarChar(255)
+  storage_path String
+  uploaded_at DateTime @default(now())
+  article     articles @relation(fields: [article_id], references: [id], onDelete: Cascade)
 
-    @@index([article_id])
-    @@map("attachments")
+  @@index([article_id])
+  @@map("attachments")
 }

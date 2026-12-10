@@ -5,7 +5,7 @@ CREATE TABLE "attachments" (
     "filename" VARCHAR(255) NOT NULL,
     "size" BIGINT NOT NULL,
     "mime_type" VARCHAR(255) NOT NULL,
-    "storate_path" TEXT NOT NULL,
+    "storage_path" TEXT NOT NULL,
     "uploaded_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
     CONSTRAINT "attachments_pkey" PRIMARY KEY ("id")
