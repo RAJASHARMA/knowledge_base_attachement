@@ -24,7 +24,7 @@ const create = async ({ user_id, title, content, collection_id }) => {
 };
 
 const findByCollectionId = async (collection_id) => {
-  await findArticlesByCollectionId(collection_id);
+  return await findArticlesByCollectionId(collection_id);
 };
 
 const findById = async (id) => {
