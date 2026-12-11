@@ -3,15 +3,15 @@ const express = require("express");
 const router = express.Router();
 
 const {
-    register,
-    login,
-    getProfile,
+  register,
+  login,
+  getProfile,
 } = require("../controllers/authController");
 
 const authenticateUser = require("../middleware/authMiddleware");
 
 router.post("/register", register);
 router.post("/login", login);
-router.get("/profile", authenticateUser, getProfile)
+router.get("/profile", authenticateUser, getProfile);
 
 module.exports = router;
