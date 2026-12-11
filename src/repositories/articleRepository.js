@@ -2,7 +2,7 @@ const { pool } = require("../config/db");
 
 const create = async ({ title, content, collection_id }) => {
   const result = await pool.query(
-    "INSERT into articles (title, content, collection_id) values ($1, $2, $3) returning id, title, content, collection_id, created_at",
+    "INSERT INTO articles (title, content, collection_id) VALUES ($1, $2, $3) RETURNING id, title, content, collection_id, word_count, attachment_count, created_at, updated_at",
     [title, content, collection_id],
   );
 
@@ -11,7 +11,7 @@ const create = async ({ title, content, collection_id }) => {
 
 const findById = async (id) => {
   const result = await pool.query(
-    "SELECT id, title, content, collection_id, created_at from articles where id = $1",
+    "SELECT id, title, content, collection_id, word_count, attachment_count, created_at, updated_at FROM articles WHERE id = $1",
     [id],
   );
 
@@ -20,7 +20,7 @@ const findById = async (id) => {
 
 const findByCollectionId = async (collection_id) => {
   const result = await pool.query(
-    "SELECT id, title, content, collection_id, created_at from articles where collection_id = $1",
+    "SELECT id, title, content, collection_id, word_count, attachment_count, created_at, updated_at FROM articles WHERE collection_id = $1",
     [collection_id],
   );
 
@@ -29,8 +29,17 @@ const findByCollectionId = async (collection_id) => {
 
 const update = async (id, { title, content }) => {
   const result = await pool.query(
-    "UPDATE articles SET title = $1, content = $2 where id = $3 returning id, title, content, collection_id, created_at",
+    "UPDATE articles SET title = COALESCE($1, title), content = COALESCE($2, content), updated_at = CURRENT_TIMESTAMP WHERE id = $3 RETURNING id, title, content, collection_id, word_count, attachment_count, created_at, updated_at",
     [title, content, id],
+  );
+
+  return result.rows[0] || null;
+};
+
+const updateMetadata = async (id, { word_count, attachment_count }) => {
+  const result = await pool.query(
+    "UPDATE articles SET word_count = $1, attachment_count = $2, updated_at = CURRENT_TIMESTAMP WHERE id = $3 RETURNING id, title, content, collection_id, word_count, attachment_count, created_at, updated_at",
+    [word_count, attachment_count, id],
   );
 
   return result.rows[0] || null;
@@ -38,7 +47,7 @@ const update = async (id, { title, content }) => {
 
 const remove = async (id) => {
   const result = await pool.query(
-    "DELETE from articles where id = $1 returning id",
+    "DELETE FROM articles WHERE id = $1 RETURNING id",
     [id],
   );
 
@@ -50,5 +59,6 @@ module.exports = {
   findById,
   findByCollectionId,
   update,
+  updateMetadata,
   remove,
 };

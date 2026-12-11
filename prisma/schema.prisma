@@ -42,6 +42,7 @@ model articles {
   updated_at       DateTime      @default(now())
   collection       collections   @relation(fields: [collection_id], references: [id], onDelete: Cascade)
   attachments      attachments[]
+  processing_jobs  ArticleProcessingJob[]
 
   @@index([collection_id])
 }
@@ -58,4 +59,21 @@ model attachments {
 
   @@index([article_id])
   @@map("attachments")
+}
+
+model ArticleProcessingJob {
+  id               BigInt    @id @default(autoincrement())
+  article_id       BigInt
+  status           String    @db.VarChar(20)
+  word_count       Int       @default(0)
+  attachment_count Int       @default(0)
+  error_message    String?
+  created_at       DateTime  @default(now())
+  started_at       DateTime?
+  completed_at     DateTime?
+  updated_at       DateTime  @default(now())
+  article          articles  @relation(fields: [article_id], references: [id], onDelete: Cascade)
+
+  @@index([article_id])
+  @@map("article_processing_jobs")
 }

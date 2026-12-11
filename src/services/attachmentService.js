@@ -10,6 +10,7 @@ const {
 const {
   findById: findCollectionById,
 } = require("../repositories/collectionRepository");
+const articleJobService = require("./articleJobService");
 
 class AttachmentServiceError extends Error {
   constructor(message, statusCode = 400, code) {
@@ -51,14 +52,10 @@ const create = async ({ user_id, collection_id, article_id, files }) => {
   await validateArticle({ user_id, collection_id, article_id });
 
   if (!files || files.length === 0) {
-    const error = new AttachmentServiceError(
-      "At least one file is required",
-      400,
-    );
-    throw error;
+    throw new AttachmentServiceError("At least one file is required", 400);
   }
 
-  return Promise.all(
+  const attachments = await Promise.all(
     files.map((file) =>
       createAttachment({
         filename: file.originalname,
@@ -69,6 +66,9 @@ const create = async ({ user_id, collection_id, article_id, files }) => {
       }),
     ),
   );
+
+  await articleJobService.startByArticleId(article_id);
+  return attachments;
 };
 
 const pathForDatabase = (filePath) =>
@@ -83,18 +83,24 @@ const findByArticleId = async (article_id, { user_id, collection_id } = {}) => {
 
 const findById = async (id) => await findAttachmentById(id);
 
-const remove = async (id) => await removeAttachment(id);
+const remove = async (id) => {
+  const attachment = await removeAttachment(id);
+  if (attachment) {
+    await articleJobService.startByArticleId(attachment.article_id);
+  }
+  return attachment;
+};
 
 const download = async (id) => {
   const attachment = await findAttachmentById(id);
   if (!attachment) {
-    const error = new AttachmentServiceError("Attachment not found", 404);
-    throw error;
+    throw new AttachmentServiceError("Attachment not found", 404);
   }
   return attachment;
 };
 
 module.exports = {
+  AttachmentServiceError,
   create,
   findByArticleId,
   findById,

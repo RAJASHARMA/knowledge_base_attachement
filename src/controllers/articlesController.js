@@ -1,7 +1,11 @@
 const articleService = require("../services/articleService");
+const articleJobService = require("../services/articleJobService");
 
 const handleError = (error, res) => {
-  if (error instanceof articleService.ArticleServiceError) {
+  if (
+    error instanceof articleService.ArticleServiceError ||
+    error instanceof articleJobService.ArticleJobServiceError
+  ) {
     return res.status(error.statusCode).json({
       success: false,
       message: error.message,
@@ -17,15 +21,17 @@ const handleError = (error, res) => {
 
 const createArticle = async (req, res) => {
   try {
-    const result = await articleService.createArticle({
+    const result = await articleService.create({
       ...req.body,
+      user_id: req.user.id,
       collection_id: Number(req.params.collection_id),
     });
 
     return res.status(201).json({
       success: true,
       message: "Article created successfully",
-      data: result,
+      data: result.article,
+      processingJob: result.processingJob,
     });
   } catch (error) {
     return handleError(error, res);
@@ -34,7 +40,7 @@ const createArticle = async (req, res) => {
 
 const getArticlesByCollectionId = async (req, res) => {
   try {
-    const result = await articleService.findArticlesByCollectionId(
+    const result = await articleService.findByCollectionId(
       req.params.collection_id,
     );
 
@@ -50,7 +56,7 @@ const getArticlesByCollectionId = async (req, res) => {
 
 const findArticleById = async (req, res) => {
   try {
-    const result = await articleService.findArticleById(req.params.id);
+    const result = await articleService.findById(req.params.id);
 
     return res.status(200).json({
       success: true,
@@ -63,12 +69,13 @@ const findArticleById = async (req, res) => {
 
 const updateArticle = async (req, res) => {
   try {
-    const result = await articleService.updateArticle(req.params.id, req.body);
+    const result = await articleService.update(req.params.id, req.body || {});
 
     return res.status(200).json({
       success: true,
       message: "Article updated successfully",
-      data: result,
+      data: result.article,
+      processingJob: result.processingJob,
     });
   } catch (error) {
     return handleError(error, res);
@@ -77,12 +84,27 @@ const updateArticle = async (req, res) => {
 
 const removeArticle = async (req, res) => {
   try {
-    const result = await articleService.removeArticle(req.params.id);
-
+    const result = await articleService.remove(req.params.id);
     return res.status(200).json({
       success: true,
       message: "Article deleted successfully",
       data: result,
+    });
+  } catch (error) {
+    return handleError(error, res);
+  }
+};
+
+const getArticleJobStatus = async (req, res) => {
+  try {
+    const job = await articleJobService.findStatus(
+      req.params.article_id,
+      req.params.job_id,
+    );
+
+    return res.status(200).json({
+      success: true,
+      data: job,
     });
   } catch (error) {
     return handleError(error, res);
@@ -95,4 +117,5 @@ module.exports = {
   findArticleById,
   updateArticle,
   removeArticle,
+  getArticleJobStatus,
 };

@@ -5,6 +5,7 @@ const {
   updateArticle,
   removeArticle,
 } = require("../models/article");
+const articleJobService = require("./articleJobService");
 
 class ArticleServiceError extends Error {
   constructor(message, statusCode = 400, code) {
@@ -17,34 +18,43 @@ class ArticleServiceError extends Error {
 
 const create = async ({ user_id, title, content, collection_id }) => {
   if (!user_id || !title || !collection_id) {
-    const error = new ArticleServiceError("Missing required fields", 400);
-    throw error;
+    throw new ArticleServiceError("Missing required fields", 400);
   }
-  return await createArticle({ user_id, title, content, collection_id });
+
+  const article = await createArticle({ title, content, collection_id });
+  const job = await articleJobService.start(article);
+
+  return { article, processingJob: job };
 };
 
-const findByCollectionId = async (collection_id) => {
-  return await findArticlesByCollectionId(collection_id);
-};
+const findByCollectionId = async (collection_id) =>
+  await findArticlesByCollectionId(collection_id);
 
-const findById = async (id) => {
-  return await findArticleById(id);
-};
+const findById = async (id) => await findArticleById(id);
 
-const update = async (id, { title, content }) => {
+const update = async (id, { title, content } = {}) => {
   if (!title && !content) {
-    const error = new ArticleServiceError(
-      "At least one field title or conten is required for update",
+    throw new ArticleServiceError(
+      "At least one field title or content is required for update",
       400,
     );
-    throw error;
   }
-  return await updateArticle(id, { title, content });
+
+  const existingArticle = await findArticleById(id);
+  if (!existingArticle) {
+    throw new ArticleServiceError("Article not found", 404);
+  }
+
+  const article = await updateArticle(id, {
+    title: title ?? existingArticle.title,
+    content: content ?? existingArticle.content,
+  });
+  const job = await articleJobService.start(article);
+
+  return { article, processingJob: job };
 };
 
-const remove = async (id) => {
-  return await removeArticle(id);
-};
+const remove = async (id) => await removeArticle(id);
 
 module.exports = {
   ArticleServiceError,

@@ -43,6 +43,13 @@ const upload = multer({
 const uploadAttachments = upload.any();
 
 router.post(
+  "/collections/:collection_id/articles/:article_id/attachments",
+  authenticateUser,
+  uploadAttachments,
+  createAttachment,
+);
+
+router.post(
   "/collections/:collection_id/articles/:article_id/attachments/upload",
   authenticateUser,
   uploadAttachments,
@@ -50,7 +57,7 @@ router.post(
 );
 
 router.get(
-  "/collections/:collectionId/articles/:articleId/attachments",
+  "/collections/:collection_id/articles/:article_id/attachments",
   authenticateUser,
   findAttachmentsByArticleId,
 );

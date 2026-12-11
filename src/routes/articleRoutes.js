@@ -8,6 +8,7 @@ const {
   findArticleById,
   updateArticle,
   removeArticle,
+  getArticleJobStatus,
 } = require("../controllers/articlesController");
 
 const authenticateUser = require("../middleware/authMiddleware");
@@ -21,6 +22,11 @@ router.get(
   "/collections/:collection_id/articles",
   authenticateUser,
   getArticlesByCollectionId,
+);
+router.get(
+  "/articles/:article_id/jobs/:job_id",
+  authenticateUser,
+  getArticleJobStatus,
 );
 router.get(
   "/collections/:collection_id/articles/:id",
