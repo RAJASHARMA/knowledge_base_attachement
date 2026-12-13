@@ -24,7 +24,8 @@ model collections {
   name        String     @db.VarChar(100)
   description String?
   created_at  DateTime   @default(now())
-  updated_at  DateTime   @default(now())
+  updated_at  DateTime   @default(now()) @updatedAt
+  deleted_at  DateTime?
   articles    articles[]
   users       User       @relation(fields: [user_id], references: [id], onDelete: Cascade)
 
@@ -53,7 +54,7 @@ model attachments {
   filename     String   @db.VarChar(255)
   size         BigInt
   mime_type    String   @db.VarChar(255)
-  uploaded_at  DateTime @default(now())
+  uploaded_at  DateTime @default(now()) @updatedAt
   storage_path String
   article      articles @relation(fields: [article_id], references: [id], onDelete: Cascade)
 

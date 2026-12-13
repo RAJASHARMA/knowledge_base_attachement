@@ -10,7 +10,7 @@ const create = async ({ user_id, name, description }) => {
 
 const findByUserId = async (user_id) => {
   const result = await pool.query(
-    "SELECT id, user_id, name, description, created_at FROM collections where user_id =  $1",
+    "SELECT id, user_id, name, description, created_at, deleted_at FROM collections WHERE user_id = $1 AND deleted_at IS NULL",
     [user_id],
   );
   return result.rows;
@@ -18,7 +18,7 @@ const findByUserId = async (user_id) => {
 
 const findById = async (id) => {
   const result = await pool.query(
-    "SELECT id, user_id, name, description, created_at from collections where id = $1",
+    "SELECT id, user_id, name, description, created_at, deleted_at FROM collections WHERE id = $1 AND deleted_at IS NULL",
     [id],
   );
   return result.rows[0] || null;
@@ -26,7 +26,7 @@ const findById = async (id) => {
 
 const update = async (id, { name, description }) => {
   const result = await pool.query(
-    "UPDATE collections SET name = $1, description = $2 WHERE id = $3 RETURNING id, user_id, name, description, created_at",
+    "UPDATE collections SET name = $1, description = $2, updated_at = CURRENT_TIMESTAMP WHERE id = $3 AND deleted_at IS NULL RETURNING id, user_id, name, description, created_at, updated_at, deleted_at",
     [name, description, id],
   );
   return result.rows[0] || null;
@@ -34,7 +34,7 @@ const update = async (id, { name, description }) => {
 
 const remove = async (id) => {
   const result = await pool.query(
-    "DELETE FROM collections WHERE id = $1 RETURNING id",
+    "UPDATE collections SET deleted_at = CURRENT_TIMESTAMP, updated_at = CURRENT_TIMESTAMP WHERE id = $1 AND deleted_at IS NULL RETURNING id, user_id, name, description, created_at, updated_at, deleted_at",
     [id],
   );
   return result.rows[0] || null;
