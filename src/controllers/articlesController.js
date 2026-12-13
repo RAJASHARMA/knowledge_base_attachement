@@ -42,6 +42,7 @@ const getArticlesByCollectionId = async (req, res) => {
   try {
     const result = await articleService.findByCollectionId(
       req.params.collection_id,
+      req.user.id,
     );
 
     return res.status(200).json({
@@ -56,7 +57,7 @@ const getArticlesByCollectionId = async (req, res) => {
 
 const findArticleById = async (req, res) => {
   try {
-    const result = await articleService.findById(req.params.id);
+    const result = await articleService.findById(req.params.id, req.user.id);
 
     return res.status(200).json({
       success: true,
@@ -69,7 +70,11 @@ const findArticleById = async (req, res) => {
 
 const updateArticle = async (req, res) => {
   try {
-    const result = await articleService.update(req.params.id, req.body || {});
+    const result = await articleService.update(
+      req.params.id,
+      req.body || {},
+      req.user.id,
+    );
 
     return res.status(200).json({
       success: true,
@@ -84,7 +89,7 @@ const updateArticle = async (req, res) => {
 
 const removeArticle = async (req, res) => {
   try {
-    const result = await articleService.remove(req.params.id);
+    const result = await articleService.remove(req.params.id, req.user.id);
     return res.status(200).json({
       success: true,
       message: "Article deleted successfully",
@@ -100,6 +105,7 @@ const getArticleJobStatus = async (req, res) => {
     const job = await articleJobService.findStatus(
       req.params.article_id,
       req.params.job_id,
+      req.user.id,
     );
 
     return res.status(200).json({

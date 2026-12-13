@@ -3,6 +3,7 @@ const { Worker } = require("worker_threads");
 const articleJobRepository = require("../repositories/articleJobRepository");
 const articleRepository = require("../repositories/articleRepository");
 const attachmentRepository = require("../repositories/attachmentRepository");
+const collectionRepository = require("../repositories/collectionRepository");
 
 class ArticleJobServiceError extends Error {
   constructor(message, statusCode = 400, code) {
@@ -76,10 +77,15 @@ const startByArticleId = async (articleId) => {
   return start(article);
 };
 
-const findStatus = async (articleId, jobId) => {
+const findStatus = async (articleId, jobId, userId) => {
   const article = await articleRepository.findById(articleId);
   if (!article) {
     throw new ArticleJobServiceError("Article not found", 404);
+  }
+
+  const collection = await collectionRepository.findById(article.collection_id);
+  if (!collection || String(collection.user_id) !== String(userId)) {
+    throw new ArticleJobServiceError("Access denied", 403);
   }
 
   const job = await articleJobRepository.findById(jobId);

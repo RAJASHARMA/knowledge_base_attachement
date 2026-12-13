@@ -66,7 +66,10 @@ const findAttachmentsByArticleId = async (req, res) => {
 
 const findAttachmentById = async (req, res) => {
   try {
-    const attachment = await attachmentService.findById(req.params.id);
+    const attachment = await attachmentService.findById(
+      req.params.id,
+      req.user.id,
+    );
 
     if (!attachment) {
       return res
@@ -86,7 +89,10 @@ const findAttachmentById = async (req, res) => {
 
 const removeAttachment = async (req, res) => {
   try {
-    const attachment = await attachmentService.remove(req.params.id);
+    const attachment = await attachmentService.remove(
+      req.params.id,
+      req.user.id,
+    );
 
     if (!attachment) {
       return res
@@ -98,9 +104,7 @@ const removeAttachment = async (req, res) => {
       ? attachment.storage_path
       : path.join(process.cwd(), attachment.storage_path);
 
-    if (fs.existsSync(absolutePath)) {
-      fs.unlinkSync(absolutePath);
-    }
+    if (fs.existsSync(absolutePath)) fs.unlinkSync(absolutePath);
 
     return res.status(200).json({
       success: true,
@@ -115,16 +119,15 @@ const removeAttachment = async (req, res) => {
 const downloadAttachment = async (req, res) => {
   try {
     const id = req.params.attachmentId || req.params.id;
-    const attachment = await attachmentService.download(id);
+    const attachment = await attachmentService.download(id, req.user.id);
     const absolutePath = path.isAbsolute(attachment.storage_path)
       ? attachment.storage_path
       : path.join(process.cwd(), attachment.storage_path);
 
     if (!fs.existsSync(absolutePath)) {
-      return res.status(404).json({
-        success: false,
-        message: "Stored attachment file not found",
-      });
+      return res
+        .status(404)
+        .json({ success: false, message: "Stored attachment file not found" });
     }
 
     return res.download(absolutePath, attachment.filename);

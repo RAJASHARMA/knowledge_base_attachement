@@ -54,40 +54,50 @@ const updateCollection = async (req, res) => {
   try {
     const { id } = req.params;
     const { name, description } = req.body;
-    const collection = await collectionService.update(id, {
-      name,
-      description,
-    });
+    const collection = await collectionService.update(
+      id,
+      {
+        name,
+        description,
+      },
+      req.user.id,
+    );
     return res.status(200).json({
       success: true,
       message: "Collection updated successfully",
       data: collection,
     });
   } catch (error) {
-    return res.status(500).json({
-      success: false,
-      message: "Error updating collection",
-      data: error,
-    });
+    return handleError(error, res);
   }
 };
 
 const deleteCollection = async (req, res) => {
   try {
     const { id } = req.params;
-    const collection = await collectionService.remove(id);
+    const collection = await collectionService.remove(id, req.user.id);
     return res.status(200).json({
       success: true,
-      message: "Collection deleted succesfully",
+      message: "Collection deleted successfully",
       data: collection,
     });
   } catch (error) {
-    return res.status(500).json({
+    return handleError(error, res);
+  }
+};
+
+const handleError = (error, res) => {
+  if (error instanceof collectionService.CollectionServiceError) {
+    return res.status(error.statusCode).json({
       success: false,
-      message: "Error deleting collection",
-      data: error,
+      message: error.message,
     });
   }
+
+  return res.status(500).json({
+    success: false,
+    message: "Internal server error",
+  });
 };
 
 module.exports = {

@@ -81,9 +81,29 @@ const findByArticleId = async (article_id, { user_id, collection_id } = {}) => {
   return await findAttachmentsByArticleId(article_id);
 };
 
-const findById = async (id) => await findAttachmentById(id);
+const validateAttachment = async (id, userId) => {
+  const attachment = await findAttachmentById(id);
+  if (!attachment) {
+    throw new AttachmentServiceError("Attachment not found", 404);
+  }
 
-const remove = async (id) => {
+  const article = await findArticleById(attachment.article_id);
+  if (!article) {
+    throw new AttachmentServiceError("Article not found", 404);
+  }
+
+  await validateArticle({
+    user_id: userId,
+    collection_id: article.collection_id,
+    article_id: attachment.article_id,
+  });
+  return attachment;
+};
+
+const findById = async (id, userId) => validateAttachment(id, userId);
+
+const remove = async (id, userId) => {
+  await validateAttachment(id, userId);
   const attachment = await removeAttachment(id);
   if (attachment) {
     await articleJobService.startByArticleId(attachment.article_id);
@@ -91,11 +111,8 @@ const remove = async (id) => {
   return attachment;
 };
 
-const download = async (id) => {
-  const attachment = await findAttachmentById(id);
-  if (!attachment) {
-    throw new AttachmentServiceError("Attachment not found", 404);
-  }
+const download = async (id, userId) => {
+  const attachment = await validateAttachment(id, userId);
   return attachment;
 };
 

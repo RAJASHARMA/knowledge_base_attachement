@@ -32,48 +32,55 @@ model collections {
 }
 
 model articles {
-  id               BigInt        @id @default(autoincrement())
+  id               BigInt                 @id @default(autoincrement())
   collection_id    BigInt
-  title            String        @db.VarChar(200)
+  title            String                 @db.VarChar(200)
   content          String
-  word_count       Int           @default(0)
-  attachment_count Int           @default(0)
-  created_at       DateTime      @default(now())
-  updated_at       DateTime      @default(now())
-  collection       collections   @relation(fields: [collection_id], references: [id], onDelete: Cascade)
-  attachments      attachments[]
+  word_count       Int                    @default(0)
+  attachment_count Int                    @default(0)
+  created_at       DateTime               @default(now())
+  updated_at       DateTime               @default(now()) @updatedAt
   processing_jobs  ArticleProcessingJob[]
+  collection       collections            @relation(fields: [collection_id], references: [id], onDelete: Cascade)
+  attachments      attachments[]
 
   @@index([collection_id])
 }
 
 model attachments {
-  id          BigInt   @id @default(autoincrement())
-  article_id  BigInt
-  filename    String   @db.VarChar(255)
-  size        BigInt
-  mime_type   String   @db.VarChar(255)
+  id           BigInt   @id @default(autoincrement())
+  article_id   BigInt
+  filename     String   @db.VarChar(255)
+  size         BigInt
+  mime_type    String   @db.VarChar(255)
+  uploaded_at  DateTime @default(now())
   storage_path String
-  uploaded_at DateTime @default(now())
-  article     articles @relation(fields: [article_id], references: [id], onDelete: Cascade)
+  article      articles @relation(fields: [article_id], references: [id], onDelete: Cascade)
 
   @@index([article_id])
   @@map("attachments")
 }
 
 model ArticleProcessingJob {
-  id               BigInt    @id @default(autoincrement())
+  id               BigInt           @id @default(autoincrement())
   article_id       BigInt
-  status           String    @db.VarChar(20)
-  word_count       Int       @default(0)
-  attachment_count Int       @default(0)
+  status           ArticleJobStatus @default(PENDING)
+  word_count       Int              @default(0)
+  attachment_count Int              @default(0)
   error_message    String?
-  created_at       DateTime  @default(now())
+  created_at       DateTime         @default(now())
   started_at       DateTime?
   completed_at     DateTime?
-  updated_at       DateTime  @default(now())
-  article          articles  @relation(fields: [article_id], references: [id], onDelete: Cascade)
+  updated_at       DateTime         @default(now()) @updatedAt
+  article          articles         @relation(fields: [article_id], references: [id], onDelete: Cascade)
 
-  @@index([article_id])
+  @@index([article_id, status])
   @@map("article_processing_jobs")
+}
+
+enum ArticleJobStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
 }
