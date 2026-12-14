@@ -7,7 +7,6 @@ const {
   login,
   getProfile,
 } = require("../controllers/authController");
-
 const authenticateUser = require("../middleware/authMiddleware");
 
 router.post("/register", register);

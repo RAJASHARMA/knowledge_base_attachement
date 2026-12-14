@@ -7,20 +7,20 @@ const {
 
 const createAttachment = ({
   filename,
-  storage_path,
-  mime_type,
+  storagePath,
+  mimeType,
   size,
-  article_id,
+  articleId,
 }) =>
   create({
     filename,
-    storage_path,
-    mime_type,
+    storagePath,
+    mimeType,
     size,
-    article_id,
+    articleId,
   });
 
-const findAttachmentsByArticleId = (article_id) => findByArticleId(article_id);
+const findAttachmentsByArticleId = (articleId) => findByArticleId(articleId);
 
 const findAttachmentById = (id) => findById(id);
 

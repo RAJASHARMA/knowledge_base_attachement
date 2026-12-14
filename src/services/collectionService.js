@@ -14,19 +14,19 @@ class CollectionServiceError extends Error {
   }
 }
 
-const create = async ({ name, description, user_id } = {}) => {
-  if (!name || !user_id) {
+const create = async ({ name, description, userId } = {}) => {
+  if (!name || !userId) {
     throw new CollectionServiceError(
       "Collection name and authenticated user are required",
       400,
     );
   }
 
-  return await createCollection({ name, description, user_id });
+  return await createCollection({ name, description, userId });
 };
 
-const findByUserId = async (user_id) => {
-  return await findCollectionsByUserId(user_id);
+const findByUserId = async (userId) => {
+  return await findCollectionsByUserId(userId);
 };
 
 const validateOwnership = async (id, userId) => {
@@ -34,7 +34,8 @@ const validateOwnership = async (id, userId) => {
   if (!collection) {
     throw new CollectionServiceError("Collection not found", 404);
   }
-  if (String(collection.user_id) !== String(userId)) {
+  const collectionUserId = collection.user_id;
+  if (String(collectionUserId) !== String(userId)) {
     throw new CollectionServiceError("Access denied", 403);
   }
   return collection;

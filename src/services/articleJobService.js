@@ -1,6 +1,12 @@
 const path = require("path");
 const { Worker } = require("worker_threads");
-const articleJobRepository = require("../repositories/articleJobRepository");
+const {
+  createArticleJob,
+  markArticleJobProcessing,
+  markArticleJobCompleted,
+  markArticleJobFailed,
+  findArticleJobById,
+} = require("../models/articleJob");
 const articleRepository = require("../repositories/articleRepository");
 const attachmentRepository = require("../repositories/attachmentRepository");
 const collectionRepository = require("../repositories/collectionRepository");
@@ -15,10 +21,10 @@ class ArticleJobServiceError extends Error {
 }
 
 const start = async (article) => {
-  const job = await articleJobRepository.create(article.id);
+  const job = await createArticleJob(article.id);
 
   const run = async () => {
-    await articleJobRepository.markProcessing(job.id);
+    await markArticleJobProcessing(job.id);
 
     const attachments = await attachmentRepository.findByArticleId(article.id);
 
@@ -35,35 +41,32 @@ const start = async (article) => {
     worker.once("message", async (result) => {
       try {
         await articleRepository.updateMetadata(article.id, {
-          word_count: result.wordCount,
-          attachment_count: result.attachmentCount,
+          wordCount: result.wordCount,
+          attachmentCount: result.attachmentCount,
         });
-        await articleJobRepository.markCompleted(
+        await markArticleJobCompleted(
           job.id,
           result.wordCount,
           result.attachmentCount,
         );
       } catch (error) {
-        await articleJobRepository.markFailed(job.id, error.message);
+        await markArticleJobFailed(job.id, error.message);
       }
     });
 
     worker.once("error", async (error) => {
-      await articleJobRepository.markFailed(job.id, error.message);
+      await markArticleJobFailed(job.id, error.message);
     });
 
     worker.once("exit", (code) => {
       if (code !== 0) {
-        articleJobRepository.markFailed(
-          job.id,
-          `Worker stopped with exit code ${code}`,
-        );
+        markArticleJobFailed(job.id, `Worker stopped with exit code ${code}`);
       }
     });
   };
 
   run().catch((error) => {
-    articleJobRepository.markFailed(job.id, error.message);
+    markArticleJobFailed(job.id, error.message);
   });
 
   return job;
@@ -83,13 +86,16 @@ const findStatus = async (articleId, jobId, userId) => {
     throw new ArticleJobServiceError("Article not found", 404);
   }
 
-  const collection = await collectionRepository.findById(article.collection_id);
-  if (!collection || String(collection.user_id) !== String(userId)) {
+  const collectionId = article.collection_id;
+  const collection = await collectionRepository.findById(collectionId);
+  const collectionUserId = collection?.user_id;
+  if (!collection || String(collectionUserId) !== String(userId)) {
     throw new ArticleJobServiceError("Access denied", 403);
   }
 
-  const job = await articleJobRepository.findById(jobId);
-  if (!job || String(job.article_id) !== String(articleId)) {
+  const job = await findArticleJobById(jobId);
+  const jobArticleId = job?.article_id;
+  if (!job || String(jobArticleId) !== String(articleId)) {
     throw new ArticleJobServiceError("Processing job not found", 404);
   }
 

@@ -1,13 +1,21 @@
 const authService = require("../services/authService");
+const { RegisterDto, LoginDto, UserDto } = require("../dtos");
 
 const register = async (req, res) => {
+  // #swagger.tags = ['Authentication']
+  // #swagger.summary = 'Register a user'
+  // #swagger.description = 'Create a new user account.'
   try {
-    const result = await authService.register(req.body);
+    const registerDto = new RegisterDto(req.body);
+    const result = await authService.register(registerDto);
 
     return res.status(201).json({
       success: true,
       message: "User registered successfully",
-      data: result,
+      data: {
+        user: new UserDto(result.user),
+        token: result.token,
+      },
     });
   } catch (error) {
     if (error instanceof authService.AuthServiceError) {
@@ -34,13 +42,20 @@ const register = async (req, res) => {
 };
 
 const login = async (req, res) => {
+  // #swagger.tags = ['Authentication']
+  // #swagger.summary = 'Log in'
+  // #swagger.description = 'Authenticate a user and return a JWT.'
   try {
-    const result = await authService.login(req.body);
+    const dto = new LoginDto(req.body);
+    const result = await authService.login(dto);
 
     return res.status(200).json({
       success: true,
       message: "Login successful",
-      data: result,
+      data: {
+        user: new UserDto(result.user),
+        token: result.token,
+      },
     });
   } catch (error) {
     if (error instanceof authService.AuthServiceError) {
@@ -60,12 +75,16 @@ const login = async (req, res) => {
 };
 
 const getProfile = async (req, res) => {
+  // #swagger.tags = ['Authentication']
+  // #swagger.summary = 'Get authenticated user profile'
+  // #swagger.description = 'Return the profile of the authenticated user.'
   try {
     const user = await authService.getProfile(req.user.id);
+    const userDto = new UserDto(user);
 
     return res.status(200).json({
       success: true,
-      data: user,
+      data: userDto,
     });
   } catch (error) {
     if (error instanceof authService.AuthServiceError) {

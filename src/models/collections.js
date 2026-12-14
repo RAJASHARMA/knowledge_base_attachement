@@ -2,8 +2,8 @@ const collectionRepository = require("../repositories/collectionRepository");
 
 const createCollection = (collection) =>
   collectionRepository.create(collection);
-const findCollectionsByUserId = (user_id) =>
-  collectionRepository.findByUserId(user_id);
+const findCollectionsByUserId = (userId) =>
+  collectionRepository.findByUserId(userId);
 const findCollectionById = (id) => collectionRepository.findById(id);
 const updateCollection = (id, collection) =>
   collectionRepository.update(id, collection);

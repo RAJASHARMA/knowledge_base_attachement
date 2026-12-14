@@ -8,7 +8,6 @@ const {
   updateCollection,
   deleteCollection,
 } = require("../controllers/collectionsController");
-
 const authenticateUser = require("../middleware/authMiddleware");
 
 router.post("/", authenticateUser, createCollection);

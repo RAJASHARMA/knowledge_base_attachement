@@ -1,17 +1,17 @@
 const { pool } = require("../config/db");
 
-const create = async ({ user_id, name, description }) => {
+const create = async ({ userId, name, description }) => {
   const result = await pool.query(
     "INSERT INTO collections (user_id, name, description) VALUES ($1, $2, $3) RETURNING id, user_id, name, description, created_at",
-    [user_id, name, description],
+    [userId, name, description],
   );
   return result.rows[0];
 };
 
-const findByUserId = async (user_id) => {
+const findByUserId = async (userId) => {
   const result = await pool.query(
     "SELECT id, user_id, name, description, created_at, deleted_at FROM collections WHERE user_id = $1 AND deleted_at IS NULL",
-    [user_id],
+    [userId],
   );
   return result.rows;
 };

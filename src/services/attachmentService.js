@@ -21,14 +21,15 @@ class AttachmentServiceError extends Error {
   }
 }
 
-const validateArticle = async ({ user_id, collection_id, article_id }) => {
-  const article = await findArticleById(article_id);
+const validateArticle = async ({ userId, collectionId, articleId }) => {
+  const article = await findArticleById(articleId);
   if (!article) {
     const error = new AttachmentServiceError("Article not found", 404);
     throw error;
   }
 
-  if (String(article.collection_id) !== String(collection_id)) {
+  const articleCollectionId = article.collection_id;
+  if (String(articleCollectionId) !== String(collectionId)) {
     const error = new AttachmentServiceError(
       "Article does not belong to this collection",
       400,
@@ -36,8 +37,9 @@ const validateArticle = async ({ user_id, collection_id, article_id }) => {
     throw error;
   }
 
-  const collection = await findCollectionById(collection_id);
-  if (!collection || String(collection.user_id) !== String(user_id)) {
+  const collection = await findCollectionById(collectionId);
+  const collectionUserId = collection?.user_id;
+  if (!collection || String(collectionUserId) !== String(userId)) {
     const error = new AttachmentServiceError(
       "Collection not found or access denied",
       403,
@@ -48,8 +50,8 @@ const validateArticle = async ({ user_id, collection_id, article_id }) => {
   return article;
 };
 
-const create = async ({ user_id, collection_id, article_id, files }) => {
-  await validateArticle({ user_id, collection_id, article_id });
+const create = async ({ userId, collectionId, articleId, files }) => {
+  await validateArticle({ userId, collectionId, articleId });
 
   if (!files || files.length === 0) {
     throw new AttachmentServiceError("At least one file is required", 400);
@@ -59,26 +61,26 @@ const create = async ({ user_id, collection_id, article_id, files }) => {
     files.map((file) =>
       createAttachment({
         filename: file.originalname,
-        storage_path: pathForDatabase(file.path),
-        mime_type: file.mimetype,
+        storagePath: pathForDatabase(file.path),
+        mimeType: file.mimetype,
         size: file.size,
-        article_id,
+        articleId,
       }),
     ),
   );
 
-  await articleJobService.startByArticleId(article_id);
+  await articleJobService.startByArticleId(articleId);
   return attachments;
 };
 
 const pathForDatabase = (filePath) =>
   filePath.replace(/\\/g, "/").replace(/^.*\/uploads\//, "uploads/");
 
-const findByArticleId = async (article_id, { user_id, collection_id } = {}) => {
-  if (user_id && collection_id) {
-    await validateArticle({ user_id, collection_id, article_id });
+const findByArticleId = async (articleId, { userId, collectionId } = {}) => {
+  if (userId && collectionId) {
+    await validateArticle({ userId, collectionId, articleId });
   }
-  return await findAttachmentsByArticleId(article_id);
+  return await findAttachmentsByArticleId(articleId);
 };
 
 const validateAttachment = async (id, userId) => {
@@ -92,10 +94,12 @@ const validateAttachment = async (id, userId) => {
     throw new AttachmentServiceError("Article not found", 404);
   }
 
+  const collectionId = article.collection_id;
+  const articleId = attachment.article_id;
   await validateArticle({
-    user_id: userId,
-    collection_id: article.collection_id,
-    article_id: attachment.article_id,
+    userId,
+    collectionId,
+    articleId,
   });
   return attachment;
 };

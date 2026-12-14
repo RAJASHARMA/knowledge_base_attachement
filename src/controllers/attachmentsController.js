@@ -1,6 +1,7 @@
 const fs = require("fs");
 const path = require("path");
 const attachmentService = require("../services/attachmentService");
+const { UploadAttachmentDto, AttachmentDto } = require("../dtos");
 
 const handleError = (error, res) => {
   if (error instanceof attachmentService.AttachmentServiceError) {
@@ -18,26 +19,35 @@ const handleError = (error, res) => {
 };
 
 const createAttachment = async (req, res) => {
+  // #swagger.tags = ['Attachments']
+  // #swagger.summary = 'Upload multiple attachments'
+  // #swagger.description = 'Store files on disk and metadata in PostgreSQL.'
   try {
-    const article_id = req.params.articleId || req.params.article_id;
-    const collection_id = req.params.collectionId || req.params.collection_id;
     const files = req.files
       ? Array.isArray(req.files)
         ? req.files
         : Object.values(req.files).flat()
       : [];
 
-    const attachments = await attachmentService.create({
-      user_id: req.user.id,
-      collection_id,
-      article_id,
+    const articleId = req.params.articleId;
+    const collectionId = req.params.collectionId;
+    const dto = new UploadAttachmentDto({
+      articleId,
+      collectionId,
       files,
+    });
+
+    const attachments = await attachmentService.create({
+      userId: req.user.id,
+      collectionId: dto.collectionId,
+      articleId: dto.articleId,
+      files: dto.files,
     });
 
     return res.status(201).json({
       success: true,
       message: "Attachments uploaded successfully",
-      data: attachments,
+      data: attachments.map((attachment) => new AttachmentDto(attachment)),
     });
   } catch (error) {
     return handleError(error, res);
@@ -45,42 +55,22 @@ const createAttachment = async (req, res) => {
 };
 
 const findAttachmentsByArticleId = async (req, res) => {
+  // #swagger.tags = ['Attachments']
+  // #swagger.summary = 'List article attachments'
+  // #swagger.description = 'Return attachments belonging to an owned article.'
   try {
-    const article_id = req.params.articleId || req.params.article_id;
-    const collection_id = req.params.collectionId || req.params.collection_id;
+    const articleId = req.params.articleId;
+    const collectionId = req.params.collectionId;
 
-    const attachments = await attachmentService.findByArticleId(article_id, {
-      user_id: req.user.id,
-      collection_id,
+    const attachments = await attachmentService.findByArticleId(articleId, {
+      userId: req.user.id,
+      collectionId,
     });
 
     return res.status(200).json({
       success: true,
       message: "Attachments retrieved successfully",
-      data: attachments,
-    });
-  } catch (error) {
-    return handleError(error, res);
-  }
-};
-
-const findAttachmentById = async (req, res) => {
-  try {
-    const attachment = await attachmentService.findById(
-      req.params.id,
-      req.user.id,
-    );
-
-    if (!attachment) {
-      return res
-        .status(404)
-        .json({ success: false, message: "Attachment not found" });
-    }
-
-    return res.status(200).json({
-      success: true,
-      message: "Attachment retrieved successfully",
-      data: attachment,
+      data: attachments.map((attachment) => new AttachmentDto(attachment)),
     });
   } catch (error) {
     return handleError(error, res);
@@ -88,6 +78,9 @@ const findAttachmentById = async (req, res) => {
 };
 
 const removeAttachment = async (req, res) => {
+  // #swagger.tags = ['Attachments']
+  // #swagger.summary = 'Delete an attachment'
+  // #swagger.description = 'Delete a stored attachment and its metadata.'
   try {
     const attachment = await attachmentService.remove(
       req.params.id,
@@ -100,16 +93,17 @@ const removeAttachment = async (req, res) => {
         .json({ success: false, message: "Attachment not found" });
     }
 
-    const absolutePath = path.isAbsolute(attachment.storage_path)
-      ? attachment.storage_path
-      : path.join(process.cwd(), attachment.storage_path);
+    const storagePath = attachment.storage_path;
+    const absolutePath = path.isAbsolute(storagePath)
+      ? storagePath
+      : path.join(process.cwd(), storagePath);
 
     if (fs.existsSync(absolutePath)) fs.unlinkSync(absolutePath);
 
     return res.status(200).json({
       success: true,
       message: "Attachment removed successfully",
-      data: attachment,
+      data: new AttachmentDto(attachment),
     });
   } catch (error) {
     return handleError(error, res);
@@ -117,12 +111,16 @@ const removeAttachment = async (req, res) => {
 };
 
 const downloadAttachment = async (req, res) => {
+  // #swagger.tags = ['Attachments']
+  // #swagger.summary = 'Download an attachment'
+  // #swagger.description = 'Download an attachment owned by the authenticated user.'
   try {
     const id = req.params.attachmentId || req.params.id;
     const attachment = await attachmentService.download(id, req.user.id);
-    const absolutePath = path.isAbsolute(attachment.storage_path)
-      ? attachment.storage_path
-      : path.join(process.cwd(), attachment.storage_path);
+    const storagePath = attachment.storage_path;
+    const absolutePath = path.isAbsolute(storagePath)
+      ? storagePath
+      : path.join(process.cwd(), storagePath);
 
     if (!fs.existsSync(absolutePath)) {
       return res
@@ -139,7 +137,6 @@ const downloadAttachment = async (req, res) => {
 module.exports = {
   createAttachment,
   findAttachmentsByArticleId,
-  findAttachmentById,
   removeAttachment,
   downloadAttachment,
 };

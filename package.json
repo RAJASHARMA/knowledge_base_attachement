@@ -5,15 +5,17 @@
   "main": "index.js",
   "scripts": {
     "test": "jest",
-    "start": "node src/server.js",
-    "dev": "nodemon src/server.js",
+    "start": "npm run swagger-autogen && node src/server.js",
+    "dev": "npm run swagger-autogen && nodemon src/server.js",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "prepare": "husky",
     "commitlint": "commitlint --from=HEAD~1 --to=HEAD",
-    "lint-staged": "lint-staged"
+    "lint-staged": "lint-staged",
+    "swagger:generate": "node src/swagger/generate.js",
+    "swagger-autogen": "node src/swagger/swagger-autogen.js"
   },
   "lint-staged": {
     "*.{js,cjs,mjs}": [
@@ -50,7 +52,7 @@
     "pg": "^8.23.1",
     "postgres": "^4.1.1",
     "prisma": "7.10.1",
-    "swagger-jsdoc": "^6.3.0",
+    "swagger-autogen": "^2.23.7",
     "swagger-ui-express": "^5.0.1"
   },
   "devDependencies": {

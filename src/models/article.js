@@ -6,11 +6,11 @@ const {
   remove,
 } = require("../repositories/articleRepository");
 
-const createArticle = ({ title, content, collection_id }) =>
-  create({ title, content, collection_id });
+const createArticle = ({ title, content, collectionId }) =>
+  create({ title, content, collectionId });
 
-const findArticlesByCollectionId = (collection_id) =>
-  findByCollectionId(collection_id);
+const findArticlesByCollectionId = (collectionId) =>
+  findByCollectionId(collectionId);
 
 const findArticleById = (id) => findById(id);
 

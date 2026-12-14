@@ -1,23 +1,17 @@
 const { pool } = require("../config/db");
 
-const create = async ({
-  filename,
-  storage_path,
-  mime_type,
-  size,
-  article_id,
-}) => {
+const create = async ({ filename, storagePath, mimeType, size, articleId }) => {
   const result = await pool.query(
     "INSERT INTO attachments (filename, storage_path, mime_type, size, article_id) VALUES ($1, $2, $3, $4, $5) RETURNING id, filename, storage_path, mime_type, size, article_id, uploaded_at",
-    [filename, storage_path, mime_type, size, article_id],
+    [filename, storagePath, mimeType, size, articleId],
   );
   return result.rows[0];
 };
 
-const findByArticleId = async (article_id) => {
+const findByArticleId = async (articleId) => {
   const result = await pool.query(
     "SELECT id, filename, storage_path, mime_type, size, uploaded_at FROM attachments WHERE article_id = $1 ORDER BY uploaded_at DESC",
-    [article_id],
+    [articleId],
   );
   return result.rows;
 };

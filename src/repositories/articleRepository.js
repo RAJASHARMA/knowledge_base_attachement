@@ -1,9 +1,9 @@
 const { pool } = require("../config/db");
 
-const create = async ({ title, content, collection_id }) => {
+const create = async ({ title, content, collectionId }) => {
   const result = await pool.query(
     "INSERT INTO articles (title, content, collection_id) VALUES ($1, $2, $3) RETURNING id, title, content, collection_id, word_count, attachment_count, created_at, updated_at",
-    [title, content, collection_id],
+    [title, content, collectionId],
   );
 
   return result.rows[0];
@@ -18,10 +18,10 @@ const findById = async (id) => {
   return result.rows[0] || null;
 };
 
-const findByCollectionId = async (collection_id) => {
+const findByCollectionId = async (collectionId) => {
   const result = await pool.query(
     "SELECT id, title, content, collection_id, word_count, attachment_count, created_at, updated_at FROM articles WHERE collection_id = $1",
-    [collection_id],
+    [collectionId],
   );
 
   return result.rows;
@@ -36,10 +36,10 @@ const update = async (id, { title, content }) => {
   return result.rows[0] || null;
 };
 
-const updateMetadata = async (id, { word_count, attachment_count }) => {
+const updateMetadata = async (id, { wordCount, attachmentCount }) => {
   const result = await pool.query(
     "UPDATE articles SET word_count = $1, attachment_count = $2, updated_at = CURRENT_TIMESTAMP WHERE id = $3 RETURNING id, title, content, collection_id, word_count, attachment_count, created_at, updated_at",
-    [word_count, attachment_count, id],
+    [wordCount, attachmentCount, id],
   );
 
   return result.rows[0] || null;

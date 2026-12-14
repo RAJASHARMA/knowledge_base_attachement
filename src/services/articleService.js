@@ -24,7 +24,8 @@ const validateCollection = async (collectionId, userId) => {
   if (!collection) {
     throw new ArticleServiceError("Collection not found", 404);
   }
-  if (String(collection.user_id) !== String(userId)) {
+  const collectionUserId = collection.user_id;
+  if (String(collectionUserId) !== String(userId)) {
     throw new ArticleServiceError("Access denied", 403);
   }
   return collection;
@@ -36,17 +37,18 @@ const validateArticle = async (articleId, userId) => {
     throw new ArticleServiceError("Article not found", 404);
   }
 
-  await validateCollection(article.collection_id, userId);
+  const collectionId = article.collection_id;
+  await validateCollection(collectionId, userId);
   return article;
 };
 
-const create = async ({ user_id, title, content, collection_id }) => {
-  if (!user_id || !title || !collection_id) {
+const create = async ({ userId, title, content, collectionId }) => {
+  if (!userId || !title || !collectionId) {
     throw new ArticleServiceError("Missing required fields", 400);
   }
 
-  await validateCollection(collection_id, user_id);
-  const article = await createArticle({ title, content, collection_id });
+  await validateCollection(collectionId, userId);
+  const article = await createArticle({ title, content, collectionId });
   const job = await articleJobService.start(article);
 
   return { article, processingJob: job };
